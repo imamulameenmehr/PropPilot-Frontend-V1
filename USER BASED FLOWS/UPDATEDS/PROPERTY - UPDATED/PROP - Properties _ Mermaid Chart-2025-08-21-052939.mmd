@@ -1,0 +1,134 @@
+flowchart TB
+    %% ============================================================
+    %% PROPERTIES CRUD FLOW - OWNER ONLY + PUBLIC/PRIVATE VISIBILITY
+    %% ============================================================
+    
+    subgraph START["Start"]
+        A["User accesses Properties page"]
+        B["RBAC Check: property:read permission"]
+        C{"User Role?"}
+    end
+    
+    subgraph OWNER_FLOW["Owner Flow"]
+        D["Show Properties List"]
+        E["Display: + Add Property button"]
+        F["Show Edit/Delete actions"]
+        G["Toggle: Public/Private Visibility"]
+    end
+    
+    subgraph MANAGER_FLOW["Manager Flow"]
+        H["Show Properties List (assigned only)"]
+        I["Hide: + Add Property button"]
+        J["Show Edit only (limited fields)"]
+        K["Hide Delete action"]
+        L["Toggle: Public/Private Visibility"]
+    end
+    
+    subgraph CREATE_PROPERTY["Create Property (Owner Only)"]
+        M["Click + Add Property"]
+        N["Open Property Creation Form"]
+        O["Address Input: Google Places API"]
+        P{"Places API Success?"}
+        Q["Auto-fill address fields"]
+        R["Show confidence badge"]
+        S["Manual address input"]
+        T["Show fallback indicator"]
+        U["AI Rent Suggestion"]
+        V{"AI Success?"}
+        W["Show suggested rent with confidence"]
+        X["Manual rent input"]
+        Y["Visibility Option: Public/Private"]
+        Z["Submit Property Data"]
+        AA["Backend Validation"]
+        BB["Database Update"]
+        CC["Redirect to Property Detail"]
+    end
+    
+    subgraph EDIT_PROPERTY["Edit Property"]
+        DD["Click Edit Property"]
+        EE["Load Property Data"]
+        FF["Address Edit: Google Places API"]
+        GG{"Places API Success?"}
+        HH["Auto-update address"]
+        II["Show confidence badge"]
+        JJ["Manual address edit"]
+        KK["Show fallback indicator"]
+        LL["AI Rent Re-suggestion"]
+        MM{"AI Success?"}
+        NN["Show updated rent suggestion"]
+        OO["Manual rent adjustment"]
+        PP["Visibility Toggle (Public/Private)"]
+        QQ["Submit Updates"]
+        RR["Backend Validation"]
+        SS["Database Update"]
+        TT["Show Success Toast"]
+    end
+    
+    subgraph DELETE_PROPERTY["Delete Property (Owner Only)"]
+        UU["Click Delete Property"]
+        VV["Confirmation Dialog"]
+        WW{"Has Active Leases?"}
+        XX["Show Error: Cannot delete"]
+        YY["Delete Property"]
+        ZZ["Delete Related Units"]
+        AAA["Delete Related Documents"]
+        BBB["Show Success Toast"]
+        CCC["Redirect to Properties List"]
+    end
+    
+    subgraph VISIBILITY_FLOW["Public/Private Flow"]
+        DDD{"Visibility = Public?"}
+        EEE["If Public → Generate SEO-friendly Listing URL"]
+        FFF["Add to Sitemap.xml for Search Engines"]
+        GGG["Expose Property Page for External Users"]
+        HHH["Track Views, Inquiries, Leads (Analytics)"]
+        III["If Private → Internal Use Only (Noindex)"]
+    end
+    
+    START --> A --> B --> C
+    C -->|OWNER| OWNER_FLOW
+    C -->|MANAGER| MANAGER_FLOW
+    C -->|TENANT/VENDOR| ZZZ["Access Denied"]
+    
+    OWNER_FLOW --> CREATE_PROPERTY
+    OWNER_FLOW --> EDIT_PROPERTY
+    OWNER_FLOW --> DELETE_PROPERTY
+    OWNER_FLOW --> VISIBILITY_FLOW
+    
+    MANAGER_FLOW --> EDIT_PROPERTY
+    MANAGER_FLOW --> VISIBILITY_FLOW
+    
+    CREATE_PROPERTY --> M --> N --> O --> P
+    P -->|Yes| Q --> R --> U --> V
+    P -->|No| S --> T --> U --> V
+    V -->|Yes| W --> Y --> Z --> AA --> BB --> CC --> VISIBILITY_FLOW
+    V -->|No| X --> Y --> Z --> AA --> BB --> CC --> VISIBILITY_FLOW
+    
+    EDIT_PROPERTY --> DD --> EE --> FF --> GG
+    GG -->|Yes| HH --> II --> LL --> MM
+    GG -->|No| JJ --> KK --> LL --> MM
+    MM -->|Yes| NN --> PP --> QQ --> RR --> SS --> TT --> VISIBILITY_FLOW
+    MM -->|No| OO --> PP --> QQ --> RR --> SS --> TT --> VISIBILITY_FLOW
+    
+    DELETE_PROPERTY --> UU --> VV --> WW
+    WW -->|Yes| XX
+    WW -->|No| YY --> ZZ --> AAA --> BBB --> CCC
+    
+    %% Error Handling
+    AA -->|Validation Failed| ERROR1["Show Validation Errors"]
+    RR -->|Validation Failed| ERROR2["Show Validation Errors"]
+    BB -->|DB Error| ERROR3["Show Database Error"]
+    SS -->|DB Error| ERROR4["Show Database Error"]
+    
+    %% AI Integration
+    U --> AI_SERVICE["AI Service: suggestRentPrice"]
+    LL --> AI_SERVICE2["AI Service: suggestRentPrice"]
+    
+    %% Google Places Integration
+    O --> PLACES_SERVICE["Google Places API"]
+    FF --> PLACES_SERVICE2["Google Places API"]
+    
+    %% Database Operations
+    BB --> DB_UPDATE["Prisma: Property.create"]
+    SS --> DB_UPDATE2["Prisma: Property.update"]
+    YY --> DB_DELETE["Prisma: Property.delete"]

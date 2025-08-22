@@ -1,0 +1,219 @@
+Global Shell (applies to all pages)
+Layout
+• Left sidebar: Dashboard | Organizations | Users & Roles | Properties | Units | Tenants | Leases
+  | Maintenance | Vendors | Payments | Documents | Analytics | AI Assistant | Integrations
+  | Feature Flags | Notifications | System Health | Audit Logs | Developer/API | Settings
+• Top bar: Global search | Org switcher | Env badge | Bell | User menu
+• 12‑col content grid. Card-based widgets. Dense tables below the fold.
+
+System rules
+• RBAC gates all actions. JWT, org‑scope, rate limits, and security headers applied. :contentReference[oaicite:0]{index=0}
+• OCR and AI flows are native building blocks reused wherever needed. :contentReference[oaicite:1]{index=1}
+
+1) Dashboard (Super Admin Overview)
+Above‑the‑fold KPIs (4)
+• Tenants on platform | Active orgs | MTD payments volume | Open maintenance
+  → Data: platform‑wide analytics endpoints.
+Timeline Widget
+• “Quick Stats” line chart: income vs expenses. 1M/3M/6M/1Y toggle.
+Popular Modules
+• Tap‑through tiles: Properties, Payments, Maintenance, Documents.
+
+Rows
+• My Organizations: cards with owner, plan, MRR, status, quick actions.
+• System Health: queue depth, error rate, latency p95.
+• AI Insights: anomalies, churn risk, delinquency clusters.
+
+AI hooks
+• “Explain spikes” → asks AI to annotate the chart with narrative + root causes.
+• “Suggest actions” → one‑click buttons (e.g., “contact at‑risk orgs”).
+
+
+(Reuses documented “button‑level” and data‑flow patterns for actions, responses, and AI suggestions. )
+
+2) Organizations
+Grid
+• Table: Name | Owner | Plan | Stripe status | Members | Properties | Created | Status | …
+• Row actions: View | Suspend | Switch‑into | Billing | Delete.
+
+Detail (right drawer or page)
+• Overview: profile, EIN doc, address, web hooks, usage.
+• Members tab: roles, invites, MFA, last active.
+• Billing tab: Stripe customer, invoices, payouts, bank accounts.
+• Documents tab: EIN certificate with OCR preview and confidence badge.
+• Settings tab: feature flags per org.
+
+Flows
+• Create org via EIN OCR:
+  Upload → Textract → AI validate → form auto‑fill → create org → link EIN doc. :contentReference[oaicite:3]{index=3}
+• Connect bank account (Stripe Connect) with progress tracking. :contentReference[oaicite:4]{index=4}
+
+3) Users & Roles
+List
+• Table: User | Email | Role | Status | Orgs | Last seen | 2FA | Flags.
+• Filters: role, status, verification.
+
+Actions
+• Invite user (email token) | Promote/Demote role | Force logout | Suspend | Delete.
+• Impersonate (break‑glass) with audit trail.
+
+Detail
+• Profile, org memberships, sessions, security events, documents, conversations.
+
+4) Properties
+List
+• Table: Name | Org | Units | Occupancy | City | AI rent suggestions | Status.
+• Bulk: export CSV, toggle status, assign manager.
+
+Create/Edit
+• Address with Google Places → auto‑fill components and geocode. :contentReference[oaicite:5]{index=5}
+• “AI enhance” for market data and rent suggestions; confidence displayed. :contentReference[oaicite:6]{index=6}
+• Media: image upload with thumbnail management. :contentReference[oaicite:7]{index=7}
+
+Property detail
+• Summary KPIs, units panel, maintenance panel, payments snapshot, documents.
+• Actions: Add unit | View analytics | Edit | Archive.
+
+5) Units
+List per property or global
+• Unit # | Beds | Baths | Rent | Status | Lease | Tenant | Open tickets.
+
+Detail
+• Lease stack, payment ledger, maintenance, photos, notes.
+• Quick actions: Create lease | New maintenance | Adjust rent.
+
+6) Tenants
+List
+• Name | Email | Phone | Org | Current lease | Balance | Risk score.
+
+Actions
+• Add tenant | Screen applicant (AI risk) | Send invite | Link documents.
+• Payment history with reminders and manual payment capture. :contentReference[oaicite:8]{index=8}
+• Create lease (auto‑populate and digital sign). :contentReference[oaicite:9]{index=9}
+
+7) Leases
+List
+• Lease ID | Org | Property/Unit | Term | Rent | Status | Balance | End date.
+
+Detail
+• Parties, terms, deposits, payment schedule, documents.
+• Generate DocuSign, renew/terminate, prorate, ledger export.
+
+8) Maintenance
+Board + Table
+• Columns by status: Open | In Progress | Scheduled | Completed.
+• Table view for bulk ops.
+
+Create
+• Form with photos, AI priority estimation, and vendor alert routing. :contentReference[oaicite:10]{index=10}
+
+Actions
+• Assign vendor | SLA dates | Notify tenant | Add costs | Close request. :contentReference[oaicite:11]{index=11}
+
+AI
+• Predictive maintenance from property analytics. :contentReference[oaicite:12]{index=12}
+
+9) Vendors
+List
+• Company | Services | Rating | Verified | Assigned tickets | Docs.
+
+Detail
+• Service areas, insurance docs, W‑9, onboarding status.
+• Actions: verify, connect to orgs, payout method.
+
+10) Payments
+Overview
+• Volume charts, failed vs successful, payout schedule.
+
+Tables
+• Charges | Transfers | Refunds | Disputes | Invoices | Payouts.
+
+Org view
+• Connect/verify bank account, compliance state, last webhook, balance.
+
+AI
+• Dunning strategy suggestions and expected recovery.
+
+Flows
+• Bank connection and progress states are documented. :contentReference[oaicite:13]{index=13}
+
+11) Documents
+Library
+• Filters: type (ID, EIN, lease, invoice), org, entity links, OCR status.
+
+Viewer
+• Left: file preview. Right: extracted fields with confidence badges.
+• Edit and save corrections. Re‑run enhancement. :contentReference[oaicite:14]{index=14}
+
+12) Analytics
+Dashboards
+• Financial: revenue, AR aging, delinquency.
+• Operations: occupancy, turns, maintenance MTTR.
+• Growth: orgs, users, activation funnel.
+
+Exports
+• CSV/PDF with the same “API response → UI pattern” shown in flows. :contentReference[oaicite:15]{index=15}
+
+AI
+• “Summarize this period” and “What changed vs last month?”
+
+13) AI Assistant
+Docked panel on every page
+• Creates conversation with role/org context, returns response and suggested actions.
+• Suggested buttons navigate, open forms, or pre‑fill with data. :contentReference[oaicite:16]{index=16}
+
+14) Integrations
+Cards
+• Stripe, Twilio, DocuSign, Google Places, AWS Textract, Email.
+
+Per‑integration
+• Status, keys, webhooks, last event, error logs, test hooks.
+• Health and fallback UX patterns are defined (quota, network, API errors). :contentReference[oaicite:17]{index=17}
+
+15) Feature Flags
+List
+• Flag | Description | Default | % rollout | Targeting | Status.
+
+Actions
+• Toggle, scope to org/user, schedule rollout, audit.
+
+16) Notifications
+Center
+• In‑app list with filters: type, severity, unread.
+
+Settings
+• Templates, channels (email/SMS/push), digest cadence.
+
+17) System Health
+Cards
+• API uptime, error rate, queue depth, OCR latency, AI latency.
+
+Tables
+• Recent incidents, failing webhooks, throttle events.
+
+18) Audit Logs
+Timeline
+• Who | Did what | On which resource | When | From where | Result.
+
+Filters
+• user, org, resource type, action, status, IP.
+
+19) Developer / API
+Docs
+• Base URL, auth, scopes. SDK keys per org, webhooks with recent deliveries.
+
+Tools
+• Webhook replay, event inspector, test payloads.
+
+20) Settings (Super Admin)
+Tabs
+• Identity: name, email, MFA, sessions.
+• Platform: legal, branding, default flags, quotas.
+• Security: password policy, IP allowlist, token TTLs.
+• Data: backups, export, retention, deletion windows.
+
+Wire‑level Patterns to Reuse Across Pages
+• Document OCR pipeline: upload → Textract → AI enhance → form auto‑fill → save. :contentReference[oaicite:18]{index=18}
+• Address capture: Google Places suggest → place details → auto‑fill fields. :contentReference[oaicite:19]{index=19}
+• Button → API → UI update loop for create/edit/assign actions across modules. :contentReference[oaicite:20]{index=20}
+• Error and fallback UX for OCR, Places, Stripe; always offer manual mode. :contentReference[oaicite:21]{index=21}

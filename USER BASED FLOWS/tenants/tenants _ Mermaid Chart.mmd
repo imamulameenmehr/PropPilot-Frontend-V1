@@ -1,0 +1,145 @@
+flowchart TB
+%% ============================================================
+%% TENANT ROLE – SELF-SCOPED FLOWS (PARSE-SAFE, ASCII ONLY)
+%% Scope: tenant can only see and act on own data.
+%% ============================================================
+
+%% ---------- GLOBAL SHELL ----------
+subgraph SHELL["Tenant Shell (scope = self)"]
+  direction TB
+  SH_SIDEBAR["Sidebar: Dashboard, Lease, Payments, Maintenance, Documents, Messages, Profile, Notifications, AI Assistant"]
+  SH_TOP["Top bar: Search (self), Env badge, Bell, User"]
+  SH_GRID["12-col grid: cards on top, lists/tables below"]
+  SH_RULES["Permissions: Read own lease/payments/maintenance; Write create maintenance, submit payments, update profile; No access to other tenants or org-level data"]
+  SH_SIDEBAR --> SH_TOP --> SH_GRID
+  SH_GRID --- SH_RULES
+end
+
+%% ---------- DASHBOARD ----------
+subgraph DASH["Dashboard"]
+  direction TB
+  D_KPIs["KPIs<br>- Next rent due date/amount<br>- Outstanding balance<br>- Open tickets<br>- Lease end in days"]
+  D_WIDGETS["Widgets<br>- Payment timeline with status pills (GET /api/payments?tenantId=me)<br>- Maintenance status board (Open, In-Progress, Scheduled, Completed)<br>- Lease summary card (term, unit, renewal window)"]
+  D_CREATE["Create maintenance button -> opens request form"]
+  D_AI["AI panel<br>Prompts: Explain balance; What changed vs last month; Suggest actions (open payment plan, file ticket)<br>Assistant returns buttons which open forms or navigate with prefilled params"]
+  D_KPIs --> D_WIDGETS --> D_CREATE
+  D_WIDGETS --- D_AI
+end
+
+%% ---------- LEASE ----------
+subgraph LEASE["Lease (view only)"]
+  direction TB
+  L_FIELDS["Fields<br>- Property, Unit, Term, Rent, Deposits, Addenda, Signatures"]
+  L_ACT["Actions<br>- Download PDF<br>- View payment schedule<br>- Start renewal inquiry"]
+  L_DOC["Linked docs use OCR viewer with confidence badges (when applicable)"]
+  L_FIELDS --> L_ACT
+  L_ACT --- L_DOC
+end
+
+%% ---------- PAYMENTS ----------
+subgraph PAY["Payments"]
+  direction TB
+  P_TIMELINE["Timeline list + filters (All, Successful, Failed, Refunds)<br>Source: GET /api/payments?tenantId=me"]
+  P_PAYNOW["Pay Now flow<br>- Hosted checkout or saved method<br>- On success/failure update timeline"]
+  P_DUN["Dunning helpers<br>- Send confirmation<br>- Update method<br>- View invoice"]
+  P_AI["AI<br>- Forecast next 90-day dues<br>- Suggest payment plan"]
+  P_TIMELINE --> P_PAYNOW
+  P_TIMELINE --- P_DUN
+  P_TIMELINE --- P_AI
+end
+
+%% ---------- MAINTENANCE ----------
+subgraph MNT["Maintenance"]
+  direction TB
+  M_BOARD["Board + Table<br>- Open<br>- In-Progress<br>- Scheduled<br>- Completed"]
+  M_CREATE["Create request<br>- Photo upload + description<br>- AI priority estimate<br>- Submit POST /api/maintenance<br>- Urgent notifies vendor"]
+  M_TICKET["Ticket detail<br>- Messages<br>- ETA<br>- Assigned vendor<br>- Add photos<br>- Mark resolved request<br>- Status change notifies tenant"]
+  M_BOARD --> M_CREATE --> M_TICKET
+end
+
+%% ---------- DOCUMENTS ----------
+subgraph DOCS["Documents"]
+  direction TB
+  D_LIB["Library filtered to tenant<br>- IDs, Lease, Invoices, Receipts"]
+  D_VIEW["Viewer<br>- Left preview<br>- Right extracted fields with confidence<br>- Tenant can suggest correction on mismatch"]
+  D_PIPE["Upload flow<br>- ID or proof docs -> OCR -> AI enhancement -> Review -> Save"]
+  D_LIB --> D_VIEW
+  D_VIEW --- D_PIPE
+end
+
+%% ---------- MESSAGES / SUPPORT ----------
+subgraph MSG["Messages / Support"]
+  direction TB
+  MSG_THREADS["Threaded conversations<br>- Per ticket or payments query"]
+  MSG_QI["Quick inserts<br>- Attach photo<br>- Share payment receipt<br>- Request extension"]
+  MSG_AI["AI reply assist<br>- Propose message drafts<br>- Suggest next actions"]
+  MSG_THREADS --> MSG_QI
+  MSG_THREADS --- MSG_AI
+end
+
+%% ---------- PROFILE ----------
+subgraph PROF["Profile"]
+  direction TB
+  PF_INFO["Personal info, contacts, emergency contact"]
+  PF_OCR["Identity doc review uses OCR confidence + manual confirm"]
+  PF_SEC["Security: MFA, sessions"]
+  PF_NOTIF["Notifications: email/SMS toggles"]
+  PF_INFO --> PF_OCR
+  PF_INFO --> PF_SEC
+  PF_INFO --> PF_NOTIF
+end
+
+%% ---------- NOTIFICATIONS ----------
+subgraph NOTIF["Notifications"]
+  direction TB
+  N_CENTER["Center with filters: Payments, Maintenance, Lease"]
+  N_DEEPLINK["Each item deep-links to record; unread badge counts appear in top bar"]
+  N_CENTER --> N_DEEPLINK
+end
+
+%% ---------- AI ASSISTANT ----------
+subgraph AIA["AI Assistant (docked on every page)"]
+  direction TB
+  AI_CTX["Context-aware prompts (tenant scope)"]
+  AI_BTN["Returns suggestedActions that open forms or navigate with prefilled params<br>Examples: Create maintenance; Open invoices; Pay now"]
+  AI_CTX --> AI_BTN
+end
+
+%% ---------- MOBILE ADAPTATIONS ----------
+subgraph MOBILE["Mobile adaptations"]
+  direction TB
+  MB_UI["Single-column cards and lists"]
+  MB_TOUCH["44x44 targets; swipe to reveal Pay or Add photo"]
+  MB_ADV["Long-press menus; voice input for forms"]
+  MB_UI --- MB_TOUCH --- MB_ADV
+end
+
+%% ---------- PERMISSIONS GUARDRAILS ----------
+subgraph PERM["Permissions guardrails"]
+  direction TB
+  PR_READ["Read: own lease, payments, maintenance"]
+  PR_WRITE["Write: create maintenance, submit payments, update profile"]
+  PR_DENY["No access to other tenants, properties, org-level data"]
+  PR_MATRIX["Enforced by role matrix and tenant capability list"]
+  PR_READ --- PR_WRITE --- PR_DENY --- PR_MATRIX
+end
+
+%% ---------- SHARED PATTERNS ----------
+subgraph UX["Shared patterns reused"]
+  direction TB
+  UX_LOOP["API -> UI update loop for actions with toasts and inline errors"]
+  UX_OCR["OCR/AI phases show confidence indicators and allow manual override"]
+  UX_PAY["Payment history + reminder mechanics consistent across roles (tenant view is self-scoped)"]
+  UX_LOOP --- UX_OCR --- UX_PAY
+end
+
+%% ---------- CROSS-LINKS ----------
+D_WIDGETS -.-> PAY
+D_WIDGETS -.-> MNT
+D_WIDGETS -.-> LEASE
+P_PAYNOW -.-> N_CENTER
+M_TICKET -.-> MSG_THREADS
+D_VIEW -.-> UX_OCR
+AI_BTN -.-> P_PAYNOW
+AI_BTN -.-> M_CREATE
+N_DEEPLINK -.-> P_TIMELINE

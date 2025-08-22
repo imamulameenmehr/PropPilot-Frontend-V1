@@ -1,0 +1,171 @@
+flowchart TB
+%% ============================================================
+%% PROP PILOT – PROPERTY OWNER APP FLOWS (DETAILED MERMAID)
+%% ============================================================
+
+%% ---------- GLOBAL SHELL (OWNER) ----------
+subgraph SHELL["Owner Shell"]
+  direction TB
+  SH_SIDEBAR["Sidebar: Dashboard · Properties · Units · Leases · Tenants · Maintenance · Vendors · Payments · Documents · Analytics · AI Assistant · Team/Invites · Settings"]
+  SH_TOP["Top bar: Search · Org switch · Env · Bell · User"]
+  SH_GRID["12-col grid: Cards top · Dense tables below"]
+  SH_RULES["System: RBAC Owner-scope · JWT · rate limits · secure headers"]
+  SH_ENG["Shared engines: OCR · Google Places · AI assistants"]
+  SH_SIDEBAR --> SH_TOP --> SH_GRID
+  SH_GRID --- SH_RULES
+  SH_GRID --- SH_ENG
+end
+
+%% ---------- DASHBOARD ----------
+subgraph DASH["Dashboard"]
+  direction TB
+  D_KPIs["KPIs (4): Occupancy% · MTD Rent Collected · Open Tickets · Leases Expiring"]
+  D_INTEL["Intelligence: AI delinquency risk · Maint risk 30/90d · anomaly notes + one-click actions"]
+  D_WIDGETS["Widgets: A/R Aging (Record payment · Send reminder) · Renewals queue (DocuSign) · Maint heatmap (Assign/Close)"]
+  D_QA["Quick actions: +Add Property · +Invite Manager/Vendor · Configure Payments"]
+  D_ERR["Error states: payments/Places/OCR use documented fallback flows"]
+  D_KPIs --> D_INTEL --> D_WIDGETS --> D_QA
+  D_WIDGETS --- D_ERR
+end
+
+%% ---------- PROPERTIES ----------
+subgraph PROPS["Properties"]
+  direction TB
+  P_LIST["List: Name · Units · Occupancy · City · AI rent suggestion · Open issues"]
+  P_ACT["Row/Toolbar actions: Add · Edit · Delete · View Analytics · Upload Images"]
+  P_CREATE["Create: Address via Google Places → auto-fill → AI market/rent suggestions"]
+  P_FAIL["Failure handling: Places quota/no results → Manual address mode"]
+  P_DETAIL["Detail: KPIs · Units panel · Maintenance panel · Payments snapshot · Documents"]
+  P_LIST --> P_ACT
+  P_ACT --> P_DETAIL
+  P_ACT --> P_CREATE
+  P_CREATE --- P_FAIL
+end
+
+%% ---------- UNITS ----------
+subgraph UNITS["Units"]
+  direction TB
+  U_LIST["Per-property list: Unit# · Beds/Baths · Rent · Status · Lease · Tenant · Tickets"]
+  U_ACT["Actions: Create unit · Adjust rent (AI suggestion) · New maintenance · Open lease detail"]
+  U_MOBILE["Mobile: single-column cards · expandable details"]
+  U_LIST --> U_ACT
+  U_LIST --- U_MOBILE
+end
+
+%% ---------- LEASES ----------
+subgraph LEASES["Leases"]
+  direction TB
+  L_LIST["List: Lease ID · Property/Unit · Term · Rent · Status · Ends in · Balance"]
+  L_CREATE["Create: auto-populate from tenant + unit · digital signing"]
+  L_EXPORT["Exports: PDF/CSV from analytics view"]
+  L_QUEUE["Renewals queue on dashboard links here"]
+  L_LIST --> L_CREATE
+  L_LIST --- L_EXPORT
+  L_QUEUE -.-> L_LIST
+end
+
+%% ---------- TENANTS ----------
+subgraph TENANTS["Tenants"]
+  direction TB
+  T_LIST["List: Name · Contact · Current lease · Balance · Risk score"]
+  T_ACT["Actions: Add tenant · Screen applicant (AI risk) · Create lease · Payment history (reminders · manual entry)"]
+  T_LIST --> T_ACT
+end
+
+%% ---------- MAINTENANCE ----------
+subgraph MAINT["Maintenance"]
+  direction TB
+  M_BOARD["Board + Table: Open · In-Progress · Scheduled · Completed"]
+  M_CREATE["Create request: photos + description → AI priority; notify vendors if urgent"]
+  M_ASSIGN["Assign vendor: filter by specialty → send work order → track → mark complete (costs + photos)"]
+  M_PRED["Predictive: property analytics → schedule preventive tasks"]
+  M_BOARD --> M_CREATE --> M_ASSIGN
+  M_BOARD --- M_PRED
+end
+
+%% ---------- VENDORS ----------
+subgraph VEND["Vendors"]
+  direction TB
+  V_LIST["List: Company · Services · Verified · Rating · Assigned tickets"]
+  V_ACT["Actions: Invite vendor · Verify docs · Connect to properties · Assign jobs · Track invoices"]
+  V_LIST --> V_ACT
+end
+
+%% ---------- PAYMENTS ----------
+subgraph PAY["Payments"]
+  direction TB
+  PY_OVERVIEW["Overview: Volume · Fail rate · Payout schedule · AR aging · Dunning steps"]
+  PY_FLOW["Flows: Connect bank (Stripe Connect) · onboarding progress tracker"]
+  PY_ERR["Error handling: bank invalid/network → Retry · Contact support modal"]
+  PY_OVERVIEW --> PY_FLOW
+  PY_OVERVIEW --- PY_ERR
+end
+
+%% ---------- DOCUMENTS ----------
+subgraph DOCS["Documents"]
+  direction TB
+  D_LIB["Library filters: type (ID/EIN/lease/invoice) · OCR status"]
+  D_VIEW["Viewer: preview + extracted fields with confidence badges · edit · re-enhance"]
+  D_PIPE["Upload pipeline: S3 buffer → Textract → AI enhancement → auto-fill → save"]
+  D_LIB --> D_VIEW
+  D_VIEW --- D_PIPE
+end
+
+%% ---------- ANALYTICS ----------
+subgraph ANA["Analytics"]
+  direction TB
+  A_DASH["Dashboards: Financial (revenue · AR aging) · Operations (occupancy · MTTR) · Growth"]
+  A_ACT["Actions: Export CSV/PDF · Drill from property to predictions · AI summaries of period deltas"]
+  A_DASH --> A_ACT
+end
+
+%% ---------- AI ASSISTANT ----------
+subgraph AIA["AI Assistant"]
+  direction TB
+  AI_PANEL["Context-aware chat on every page"]
+  AI_SUGG["Returns suggested action buttons: open forms · run lookups · navigate with prefilled params"]
+  AI_OWNER["Owner prompts mapped: Add property · Market analysis · Schedule maintenance · Show delinquent tenants"]
+  AI_PANEL --> AI_SUGG
+  AI_SUGG --- AI_OWNER
+end
+
+%% ---------- INVITATIONS & TEAM ----------
+subgraph TEAM["Invitations & Team"]
+  direction TB
+  TM_FLOW["Invite Manager/Vendor via email token"]
+  TM_TRACK["Track: sent · pending · expired · bulk resend/cancel"]
+  TM_SCOPE["RBAC: Owner role-scope defines what renders"]
+  TM_FLOW --> TM_TRACK
+  TM_TRACK --- TM_SCOPE
+end
+
+%% ---------- MOBILE ADAPTATIONS ----------
+subgraph MOBILE["Mobile adaptations"]
+  direction TB
+  MB_UI["Icon-only buttons · full-screen modals · single-column cards"]
+  MB_TOUCH["44×44px tap targets · swipe gestures"]
+  MB_UI --- MB_TOUCH
+end
+
+%% ---------- VALIDATION & FALLBACKS ----------
+subgraph FAILS["Validation and fallbacks"]
+  direction TB
+  F_OCR["OCR failure → Manual form mode with confidence indicators"]
+  F_PLACES["Places failures/quota → Manual address"]
+  F_PAY["Payments failures → Retry path + dunning guidance"]
+  F_OCR --- F_PLACES --- F_PAY
+end
+
+%% ---------- CROSS-PAGE EDGES ----------
+D_WIDGETS -.-> PAY
+D_WIDGETS -.-> MAINT
+D_WIDGETS -.-> LEASES
+P_CREATE -.-> F_PLACES
+DOCS -.-> FAILS
+PAY -.-> FAILS
+MAINT -.-> VEND
+ANA -.-> D_INTEL
+AI_PANEL -.-> D_QA
+TEAM -.-> VEND
+UNITS -.-> MAINT
+TENANTS -.-> LEASES

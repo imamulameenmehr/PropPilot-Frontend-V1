@@ -1,0 +1,146 @@
+flowchart TB
+    %% ============================================================
+    %% UNITS CRUD FLOW - OWNER + MANAGER + PUBLIC/PRIVATE VISIBILITY
+    %% ============================================================
+    
+    subgraph START["Start"]
+        A["User accesses Units page"]
+        B["RBAC Check: unit:read permission"]
+        C{"User Role?"}
+    end
+    
+    subgraph OWNER_MANAGER_FLOW["Owner + Manager Flow"]
+        D["Show Units List (scoped to properties)"]
+        E["Display: + Add Unit button"]
+        F["Show Edit/Delete actions"]
+        G["Toggle: Public/Private Visibility"]
+    end
+    
+    subgraph TENANT_VENDOR_FLOW["Tenant/Vendor Flow"]
+        H["Show Units List (assigned only)"]
+        I["Hide: + Add Unit button"]
+        J["Hide Edit/Delete actions"]
+    end
+    
+    subgraph CREATE_UNIT["Create Unit (Owner + Manager)"]
+        K["Click + Add Unit"]
+        L["Select Property (dropdown)"]
+        M["Open Unit Creation Form"]
+        N["Unit Number Input"]
+        O{"Unit Number Unique?"}
+        P["Show Error: Duplicate Unit"]
+        Q["Continue with Form"]
+        R["Bedrooms/Bathrooms Input"]
+        S["Square Footage Input"]
+        T["AI Rent Suggestion"]
+        U{"AI Success?"}
+        V["Show suggested rent with confidence"]
+        W["Manual rent input"]
+        X["Status Selection"]
+        Y["Visibility Option: Public/Private"]
+        Z["Submit Unit Data"]
+        AA["Backend Validation"]
+        BB["Database Update"]
+        CC["Show Success Toast"]
+        DD["Post-Create Actions"]
+    end
+    
+    subgraph POST_CREATE_ACTIONS["Post-Create Actions"]
+        EE["Show Action Buttons"]
+        FF["Create Lease Button"]
+        GG["New Maintenance Button"]
+        HH["View Unit Details"]
+    end
+    
+    subgraph EDIT_UNIT["Edit Unit"]
+        II["Click Edit Unit"]
+        JJ["Load Unit Data"]
+        KK["Edit Unit Fields"]
+        LL["AI Rent Re-suggestion"]
+        MM{"AI Success?"}
+        NN["Show updated rent suggestion"]
+        OO["Manual rent adjustment"]
+        PP["Visibility Toggle (Public/Private)"]
+        QQ["Submit Updates"]
+        RR["Backend Validation"]
+        SS["Database Update"]
+        TT["Show Success Toast"]
+    end
+    
+    subgraph DELETE_UNIT["Delete Unit (Owner + Manager)"]
+        UU["Click Delete Unit"]
+        VV["Confirmation Dialog"]
+        WW{"Has Active Leases?"}
+        XX["Show Error: Cannot delete"]
+        YY["Delete Unit"]
+        ZZ["Delete Related Maintenance"]
+        AAA["Show Success Toast"]
+        BBB["Redirect to Units List"]
+    end
+    
+    subgraph UNIT_ANALYTICS["Unit Analytics"]
+        CCC["Click View Analytics"]
+        DDD["Load Unit Analytics"]
+        EEE["Show: Occupancy History"]
+        FFF["Show: Revenue Data"]
+        GGG["Show: Maintenance History"]
+        HHH["Show: AI Predictions"]
+    end
+    
+    subgraph VISIBILITY_FLOW["Public/Private Flow"]
+        III{"Visibility = Public?"}
+        JJJ["If Public → Generate SEO-friendly Listing URL"]
+        KKK["Add to Sitemap.xml for Search Engines"]
+        LLL["Expose Unit Page for External Users"]
+        MMM["Track Views, Inquiries, Leads (Analytics)"]
+        NNN["If Private → Internal Only (Noindex)"]
+    end
+    
+    START --> A --> B --> C
+    C -->|OWNER/MANAGER| OWNER_MANAGER_FLOW
+    C -->|TENANT/VENDOR| TENANT_VENDOR_FLOW
+    
+    OWNER_MANAGER_FLOW --> CREATE_UNIT
+    OWNER_MANAGER_FLOW --> EDIT_UNIT
+    OWNER_MANAGER_FLOW --> DELETE_UNIT
+    OWNER_MANAGER_FLOW --> UNIT_ANALYTICS
+    OWNER_MANAGER_FLOW --> VISIBILITY_FLOW
+    
+    TENANT_VENDOR_FLOW --> UNIT_ANALYTICS
+    
+    CREATE_UNIT --> K --> L --> M --> N --> O
+    O -->|No| P
+    O -->|Yes| Q --> R --> S --> T --> U
+    U -->|Yes| V --> X --> Y --> Z --> AA --> BB --> CC --> DD --> VISIBILITY_FLOW
+    U -->|No| W --> X --> Y --> Z --> AA --> BB --> CC --> DD --> VISIBILITY_FLOW
+    
+    DD --> EE --> FF --> GG --> HH
+    
+    EDIT_UNIT --> II --> JJ --> KK --> LL --> MM
+    MM -->|Yes| NN --> PP --> QQ --> RR --> SS --> TT --> VISIBILITY_FLOW
+    MM -->|No| OO --> PP --> QQ --> RR --> SS --> TT --> VISIBILITY_FLOW
+    
+    DELETE_UNIT --> UU --> VV --> WW
+    WW -->|Yes| XX
+    WW -->|No| YY --> ZZ --> AAA --> BBB
+    
+    UNIT_ANALYTICS --> CCC --> DDD --> EEE --> FFF --> GGG --> HHH
+    
+    %% Error Handling
+    AA -->|Validation Failed| ERROR1["Show Validation Errors"]
+    RR -->|Validation Failed| ERROR2["Show Validation Errors"]
+    BB -->|DB Error| ERROR3["Show Database Error"]
+    SS -->|DB Error| ERROR4["Show Database Error"]
+    
+    %% AI Integration
+    T --> AI_SERVICE["AI Service: suggestRentPrice"]
+    LL --> AI_SERVICE2["AI Service: suggestRentPrice"]
+    
+    %% Database Operations
+    BB --> DB_UPDATE["Prisma: Unit.create"]
+    SS --> DB_UPDATE2["Prisma: Unit.update"]
+    YY --> DB_DELETE["Prisma: Unit.delete"]
+    
+    %% Uniqueness Constraint
+    N --> UNIQUE_CHECK["Check propertyId+unitNumber uniqueness"]
+    O --> UNIQUE_CHECK

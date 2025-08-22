@@ -1,0 +1,235 @@
+flowchart TB
+%% =========================
+%% PROP PILOT SUPER ADMIN APP – END-TO-END UI FLOW
+%% =========================
+
+%% ---------- GLOBAL SHELL ----------
+subgraph GLOBAL_SHELL["Global Shell (all pages)"]
+  direction TB
+  GS_SIDEBAR["Sidebar: Dashboard, Orgs, Users, Props, Tenants, Leases, Maintenance, Vendors, Payments, Docs, Analytics, AI, Integrations, Flags, Notifications, Health, Audit, Dev/API, Settings"]
+  GS_TOPBAR["Top bar: Search, Org switch, Env, Bell, User"]
+  GS_GRID["12-col grid: Card widgets, tables"]
+  GS_RULES["System: RBAC, JWT org-scope, limits, headers"]
+  GS_OCR_AI["Shared engines: OCR, AI reusable"]
+  GS_SIDEBAR --> GS_TOPBAR --> GS_GRID
+  GS_GRID --- GS_RULES
+  GS_GRID --- GS_OCR_AI
+end
+
+%% ---------- DASHBOARD ----------
+subgraph PG1["Dashboard"]
+  direction TB
+  DB_KPIs["KPIs: Tenants, Orgs, Payments, Maint"]
+  DB_TIMELINE["Timeline: Income vs Expenses"]
+  DB_POPULAR["Popular: Properties, Payments, Maint, Docs"]
+  DB_ROWS1["My Orgs: Owner, Plan, MRR"]
+  DB_ROWS2["System Health: queue, errors, latency"]
+  DB_AI["AI Insights: anomalies, churn, delinquency"]
+  DB_HOOKS["AI hooks: Explain & Suggest"]
+  DB_KPIs --> DB_TIMELINE --> DB_POPULAR
+  DB_POPULAR --> DB_ROWS1 --> DB_ROWS2 --> DB_AI
+  DB_AI --- DB_HOOKS
+end
+
+%% ---------- ORGANIZATIONS ----------
+subgraph PG2["Organizations"]
+  direction TB
+  ORG_TABLE["Grid: Name, Owner, Plan, Stripe, Members, Status"]
+  ORG_ACTIONS["Actions: View, Suspend, Switch, Billing, Delete"]
+  ORG_DETAIL["Detail tabs: Overview, Members, Billing, Docs, Settings"]
+  ORG_FLOW1["Create: EIN OCR & AI validation"]
+  ORG_FLOW2["Bank connect onboarding (Stripe)"]
+  ORG_TABLE --> ORG_ACTIONS --> ORG_DETAIL
+  ORG_DETAIL --- ORG_FLOW1
+  ORG_DETAIL --- ORG_FLOW2
+end
+
+%% ---------- USERS & ROLES ----------
+subgraph PG3["Users & Roles"]
+  direction TB
+  USR_TABLE["Users: Name, Email, Role, Status, Orgs, 2FA"]
+  USR_FILTERS["Filters: role, status, verification"]
+  USR_ACT["Actions: Invite, Promote, Logout, Suspend, Delete, Impersonate"]
+  USR_DETAIL["User detail: memberships, security, documents"]
+  USR_TABLE --> USR_FILTERS --> USR_ACT --> USR_DETAIL
+end
+
+%% ---------- PROPERTIES ----------
+subgraph PG4["Properties"]
+  direction TB
+  PROP_TABLE["Properties: Name, Org, Units, Rent, Status"]
+  PROP_BULK["Bulk: Export, Status, Assign"]
+  PROP_CREATE["Create: Google Places, AI Enhance, Media"]
+  PROP_DETAIL["Detail: KPIs, Units, Maint, Payments, Docs"]
+  PROP_ACTIONS["Actions: Add unit, Analytics, Edit, Archive"]
+  PROP_TABLE --> PROP_BULK
+  PROP_TABLE --> PROP_DETAIL
+  PROP_DETAIL --- PROP_ACTIONS
+  PROP_BULK --- PROP_CREATE
+end
+
+%% ---------- UNITS ----------
+subgraph PG5["Units"]
+  direction TB
+  UNIT_LIST["Units: #, Beds, Baths, Rent, Status"]
+  UNIT_DETAIL["Detail: Lease, Ledger, Maint, Photos"]
+  UNIT_QA["Quick: New lease, Maint, Adjust rent"]
+  UNIT_LIST --> UNIT_DETAIL --- UNIT_QA
+end
+
+%% ---------- TENANTS ----------
+subgraph PG6["Tenants"]
+  direction TB
+  TEN_LIST["Tenants: Name, Email, Lease, Balance, Risk"]
+  TEN_ACT["Actions: Add, Screen, Invite, Link Docs"]
+  TEN_DETAIL["Detail: History, Reminders, Manual, e-sign"]
+  TEN_LIST --> TEN_ACT --> TEN_DETAIL
+end
+
+%% ---------- LEASES ----------
+subgraph PG7["Leases"]
+  direction TB
+  LEA_LIST["Leases: ID, Org, Property, Rent, Status, End"]
+  LEA_DETAIL["Detail: Parties, Terms, Deposits, Docs"]
+  LEA_ACT["Actions: DocuSign, Renew, Prorate, Ledger"]
+  LEA_LIST --> LEA_DETAIL --- LEA_ACT
+end
+
+%% ---------- MAINTENANCE ----------
+subgraph PG8["Maintenance"]
+  direction TB
+  MNT_BOARD["Board: Open → In Progress → Scheduled → Done"]
+  MNT_TABLE["Table: Bulk ops"]
+  MNT_CREATE["New request: Form, AI, Routing"]
+  MNT_ACT["Actions: Assign, SLA, Notify, Cost, Close"]
+  MNT_AI["AI: Predictive schedules"]
+  MNT_BOARD --> MNT_TABLE
+  MNT_TABLE --> MNT_CREATE --> MNT_ACT
+  MNT_BOARD --- MNT_AI
+end
+
+%% ---------- VENDORS ----------
+subgraph PG9["Vendors"]
+  direction TB
+  VND_LIST["List: Company, Services, Rating, Tickets"]
+  VND_DETAIL["Detail: Service areas, Docs, Onboard"]
+  VND_ACT["Actions: Verify, Connect, Payout"]
+  VND_LIST --> VND_DETAIL --- VND_ACT
+end
+
+%% ---------- PAYMENTS ----------
+subgraph PG10["Payments"]
+  direction TB
+  PAY_OVERVIEW["Charts: Volume, Payout"]
+  PAY_TABLES["Tables: Charges, Transfers, Refunds, Disputes"]
+  PAY_ORG["Org: Bank, compliance, webhooks"]
+  PAY_AI["AI: Dunning suggestions"]
+  PAY_OVERVIEW --> PAY_TABLES --> PAY_ORG --- PAY_AI
+end
+
+%% ---------- DOCUMENTS ----------
+subgraph PG11["Documents"]
+  direction TB
+  DOC_LIB["Library: Type, Org, Links, OCR"]
+  DOC_VIEW["Viewer: Preview, Extracted fields"]
+  DOC_ACT["Actions: Edit, Save, Enhance"]
+  DOC_LIB --> DOC_VIEW --- DOC_ACT
+end
+
+%% ---------- ANALYTICS ----------
+subgraph PG12["Analytics"]
+  direction TB
+  AN_DASH["Dashboards: Financial, Ops, Growth"]
+  AN_EXPORT["Exports: CSV, PDF"]
+  AN_AI["AI analysis: Summarize, Compare"]
+  AN_DASH --> AN_EXPORT --- AN_AI
+end
+
+%% ---------- AI ASSISTANT ----------
+subgraph PG13["AI Assistant"]
+  direction TB
+  AI_PANEL["Panel: Conversation w/context"]
+  AI_RESP["AI response + Suggested actions"]
+  AI_PANEL --> AI_RESP
+end
+
+%% ---------- INTEGRATIONS ----------
+subgraph PG14["Integrations"]
+  direction TB
+  INT_CARDS["Cards: Stripe, Twilio, DocuSign, Places, Textract, Email"]
+  INT_DETAIL["Integration: Status, keys, webhooks, logs"]
+  INT_HEALTH["Health: Quota, Net/API errors"]
+  INT_CARDS --> INT_DETAIL --- INT_HEALTH
+end
+
+%% ---------- FEATURE FLAGS ----------
+subgraph PG15["Feature Flags"]
+  direction TB
+  FF_TABLE["Flags: Desc, Default, % rollout, Status"]
+  FF_ACT["Actions: Toggle, Scope, Schedule, Audit"]
+  FF_TABLE --> FF_ACT
+end
+
+%% ---------- NOTIFICATIONS ----------
+subgraph PG16["Notifications"]
+  direction TB
+  NT_CENTER["Center: List, type, severity, unread"]
+  NT_SETTINGS["Settings: Templates, Channels, Cadence"]
+  NT_CENTER --> NT_SETTINGS
+end
+
+%% ---------- SYSTEM HEALTH ----------
+subgraph PG17["System Health"]
+  direction TB
+  HLT_CARDS["Cards: Uptime, Error, Queue, OCR, AI"]
+  HLT_TABLE["Table: Incidents, webhooks, throttles"]
+  HLT_CARDS --> HLT_TABLE
+end
+
+%% ---------- AUDIT LOGS ----------
+subgraph PG18["Audit Logs"]
+  direction TB
+  AUD_TL["Timeline: Who, Action, Resource, When, From, Result"]
+  AUD_FILTER["Filters: user, org, resource, action, status, IP"]
+  AUD_TL --> AUD_FILTER
+end
+
+%% ---------- DEVELOPER / API ----------
+subgraph PG19["Developer/API"]
+  direction TB
+  DEV_DOCS["Docs: URL, auth, scopes, keys, hooks"]
+  DEV_TOOLS["Tools: Replay, Inspector, Payloads"]
+  DEV_DOCS --> DEV_TOOLS
+end
+
+%% ---------- SETTINGS ----------
+subgraph PG20["Settings"]
+  direction TB
+  SET_TABS["Tabs: Identity, Platform, Security, Data"]
+  SET_ID["Identity: name, email, MFA, sessions"]
+  SET_PLAT["Platform: legal, branding, quotas"]
+  SET_SEC["Security: pwd, IPs, TTLs"]
+  SET_DATA["Data: backups, retention, deletion"]
+  SET_TABS --> SET_ID --> SET_PLAT --> SET_SEC --> SET_DATA
+end
+
+%% ---------- REUSABLE PATTERNS ----------
+subgraph PATTERNS["Reusable Patterns"]
+  direction TB
+  PAT_OCR["OCR pipeline: Upload, Textract, AI, Save"]
+  PAT_ADDR["Address: Google Places, Auto-fill"]
+  PAT_LOOP["API + UI update: Create/Edit/Assign, Toast"]
+  PAT_ERR["Error UX: OCR, Places, Stripe -> Manual"]
+  PAT_OCR --- PAT_ADDR --- PAT_LOOP --- PAT_ERR
+end
+
+%% ---------- CROSS LINKS (examples to nodes) ----------
+DB_POPULAR -.-> PROP_TABLE
+DB_ROWS2 -.-> HLT_CARDS
+DB_AI -.-> AN_AI
+ORG_DETAIL -.-> DOC_LIB
+PROP_CREATE -.-> PAT_ADDR
+ORG_FLOW1 -.-> PAT_OCR
+PAY_ORG -.-> INT_CARDS
+DOC_VIEW -.-> PAT_OCR
+MNT_CREATE -.-> VND_LIST

@@ -1,0 +1,101 @@
+Property Owner master flows. Same layout. Scope = their org.
+
+Dashboard
+
+KPIs: Occupancy %, MTD rent collected, Open tickets, Leases expiring.
+
+Intelligence: AI delinquency risk, maintenance risk 30/90‑day, anomaly notes with one‑click actions.
+
+Widgets: Collections A/R aging with “Record payment” and “Send reminder”; Renewals queue with DocuSign; Maintenance heatmap by property with Assign/Close.
+
+Quick actions: + Add Property, + Invite Manager/Vendor, Configure Payments.
+
+Error states: payment, Places, OCR fallbacks use documented flows.
+
+Properties
+
+List: Name | Units | Occupancy | City | AI rent suggestion | Open issues.
+
+Actions: Add, Edit, Delete, View Analytics, Upload Images. Button flows and redirects per spec.
+
+Create: Address via Google Places → auto‑fill → AI market/rent suggestions.
+
+Failure handling: Places quota or no results → manual address mode.
+
+Units
+
+List by property: Unit # | Beds/Baths | Rent | Status | Lease | Tenant | Tickets.
+
+Actions: Create unit, Adjust rent (show AI suggestion), New maintenance, Open lease detail.
+
+Mobile: cards collapse to single‑column with expandable details.
+
+Leases
+
+List: Lease ID | Property/Unit | Term | Rent | Status | Ends in | Balance.
+
+Create: auto‑populate from tenant + unit; digital signing.
+
+Renewals queue widget on dashboard links here; export PDF/CSV from analytics view.
+
+Tenants
+
+List: Name | Contact | Current lease | Balance | Risk score.
+
+Actions: Add tenant, Screen applicant (AI risk), Create lease, Payment history with reminders and manual payment entry.
+
+Maintenance
+
+Board + table: Open | In‑Progress | Scheduled | Completed.
+
+Create request: photos + description → AI priority estimation; notify vendors if urgent.
+
+Assign vendor: filter by specialty; send work order; track; mark complete with costs and photos.
+
+Predictive maintenance: property analytics → schedule preventive tasks.
+
+Vendors
+
+List: Company | Services | Verified | Rating | Assigned tickets.
+
+Actions: Invite vendor, Verify docs, Connect to properties, Assign jobs, Track invoices.
+
+Payments
+
+Overview: Volume, fail rate, payout schedule; AR aging and dunning steps.
+
+Flows: Connect bank (Stripe Connect) and track onboarding progress.
+
+Error handling: bank invalid or network → retry/contact support modal.
+
+Documents
+
+Library: filter by type (ID, EIN, lease, invoice) and OCR status.
+
+Viewer: preview + extracted fields with confidence badges; edit and re‑enhance.
+
+Upload pipeline: S3 buffer → Textract → AI enhancement → auto‑fill → save.
+
+Analytics
+
+Dashboards: Financial (revenue, AR aging), Operations (occupancy, MTTR), Growth.
+
+Actions: Export CSV/PDF; drill from property to predictions; use AI summaries of period deltas.
+
+AI Assistant
+
+Context‑aware chat on every page; returns suggested action buttons to open forms, run lookups, or navigate with prefilled params.
+
+Owner prompts: “Add property,” “Market analysis,” “Schedule maintenance,” “Show delinquent tenants,” each mapped to buttons and flows.
+
+Invitations & Team
+
+Invite Manager or Vendor via email token; track sent/pending/expired; bulk resend or cancel. (Owner role‑scope as per RBAC rendering.)
+
+Mobile adaptations
+
+Icon‑only buttons, full‑screen modals, single‑column cards, 44×44px tap targets, swipe gestures.
+
+Validation and fallbacks
+
+OCR failure → manual form mode with confidence indicators; Places failures → manual address; payments failures → retry path.

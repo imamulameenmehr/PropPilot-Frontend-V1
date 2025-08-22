@@ -1,0 +1,159 @@
+flowchart TB
+%% ============================================================
+%% VENDOR ROLE – SERVICE PROVIDER FLOWS (SIMPLE, ASCII)
+%% Scope: Assigned work orders only. No tenant PII.
+%% ============================================================
+
+%% ---------- GLOBAL SHELL ----------
+subgraph SHELL["Vendor Shell (assigned work orders)"]
+  direction TB
+  SH_SIDEBAR["Sidebar: Dashboard, Jobs, Schedule, Invoices, Documents, Messages, Profile, Notifications, Analytics, AI Assistant"]
+  SH_TOP["Top bar: Search (jobs), Env badge, Bell, User"]
+  SH_GRID["12-col grid: cards, lists or boards"]
+  SH_PRIV["Privacy:<br>No tenant PII; vendorId=me"]
+  SH_SIDEBAR --> SH_TOP --> SH_GRID
+  SH_GRID --- SH_PRIV
+end
+
+%% ---------- DASHBOARD ----------
+subgraph DASH["Dashboard"]
+  direction TB
+  D_KPIs["KPIs:<br>- Assigned jobs(open)<br>- Today schedule<br>- Overdue<br>- Completed MTD"]
+  D_QUEUE["My Queue:<br>Ticket#, Property, Unit, Category, Priority, ETA, Status<br>sorted by SLA"]
+  D_TODAY["Today:<br>Calendar, tap to open job"]
+  D_ACT["Quick actions:<br>Start job, Upload photos, Mark en-route, Request parts"]
+  D_AI["AI panel:<br>Summarize, Estimate parts/labor,<br>Draft completion note,<br>Suggest schedule<br>AI returns job buttons"]
+  D_KPIs --> D_QUEUE --> D_TODAY --> D_ACT
+  D_TODAY --- D_AI
+end
+
+%% ---------- JOBS (WORK ORDERS) ----------
+subgraph JOBS["Jobs (Work Orders)"]
+  direction TB
+  J_VIEWS["Views:<br>Board: New, Accepted, En-route, In-progress, Awaiting approval, Completed<br>Table: Ticket#, Property, Category, Priority, SLA, Status<br>Filters: property, category, priority, status, date"]
+  J_DETAIL["Job detail (assigned only):<br>Header: Ticket#, SLA, Status<br>Summary, Photos, Map, Access<br>Actions/logs<br>Shows: property, unit, desc, photos<br>Hides: tenant PII"]
+  J_ACT["Actions:<br>Accept/Decline, Set ETA, Start, Pause, Complete<br>Work log, Add photo/video, Add line items<br>Request approval<br>Reassign (to dispatcher)"]
+  J_COMPLETE["Complete flow:<br>Checklist, final photos, parts/labor,<br>opt signature, Submit for approval<br>Post-approval: status=Completed,<br>payout shown if enabled"]
+  J_VIEWS --> J_DETAIL --> J_ACT --> J_COMPLETE
+end
+
+%% ---------- SCHEDULE ----------
+subgraph SCHED["Schedule"]
+  direction TB
+  S_WEEK["Weekly calendar:<br>Drag to reschedule jobs"]
+  S_AVAIL["Availability:<br>Hours, blackout dates, service areas, auto-assign toggle by category"]
+  S_AI["AI schedule helper:<br>Pack day by distance and SLA"]
+  S_WEEK --> S_AVAIL
+  S_WEEK --- S_AI
+end
+
+%% ---------- INVOICES (OPTIONAL) ----------
+subgraph INV["Invoices (if enabled)"]
+  direction TB
+  I_LIST["List (completed jobs):<br>Job, Amount, Adjust,<br>Status: Pending, Approved, Paid, Disputed"]
+  I_GEN["Gen invoice from line items<br>Export PDF"]
+  I_LIST --- I_GEN
+end
+
+%% ---------- DOCUMENTS ----------
+subgraph DOCS["Documents (Compliance)"]
+  direction TB
+  D_REQ["Required compliance:<br>W-9, Insurance, Licenses"]
+  D_PIPE["Upload > OCR > field extract > expiry tracking"]
+  D_BADGE["Status:<br>Valid, Expiring, Missing<br>Reminders on expiry"]
+  D_REQ --> D_PIPE --> D_BADGE
+end
+
+%% ---------- MESSAGES ----------
+subgraph MSG["Messages"]
+  direction TB
+  M_THREAD["Per-job thread with Owner/Manager"]
+  M_QA["Quick actions:<br>Share photo, Request approval, Propose ETA"]
+  M_NOTE["NO tenant contact"]
+  M_THREAD --> M_QA
+  M_THREAD --- M_NOTE
+end
+
+%% ---------- PROFILE ----------
+subgraph PROF["Profile"]
+  direction TB
+  P_COMP["Company, service categories, area, default rate"]
+  P_PAYOUT["Payout method (if platform handles)"]
+  P_NOTIFY["Notifications:<br>Email, SMS, push for assignment, SLA, approval"]
+  P_COMP --> P_PAYOUT --> P_NOTIFY
+end
+
+%% ---------- NOTIFICATIONS ----------
+subgraph NOTIF["Notifications"]
+  direction TB
+  N_STREAM["Stream/filters:<br>Assignments, SLAs, Approvals,<br>Reassignments"]
+  N_LINK["Tap to link to job detail"]
+  N_STREAM --> N_LINK
+end
+
+%% ---------- ANALYTICS (VENDOR-SCOPED) ----------
+subgraph ANA["Analytics (vendor)"]
+  direction TB
+  A_KPI["KPIs:<br>First-time fix, Avg response, Avg completion, SLA hit"]
+  A_CHART["Charts:<br>Jobs by category, Travel/on-site time"]
+  A_EXPORT["Export CSV"]
+  A_KPI --> A_CHART --> A_EXPORT
+end
+
+%% ---------- AI ASSISTANT ----------
+subgraph AIA["AI Assistant"]
+  direction TB
+  AI_CMD["Commands:<br>Estimate job, List parts, Draft sum, Suggest window, Summarize from photo"]
+  AI_BTN["Returns buttons:<br>Add parts, Insert summary, Propose ETA, Gen invoice"]
+  AI_CMD --> AI_BTN
+end
+
+%% ---------- RBAC AND PRIVACY GUARDRAILS ----------
+subgraph RBAC["RBAC & privacy"]
+  direction TB
+  R_SCOPE["Scope: jobs where vendorId=me"]
+  R_HIDE["Hidden: tenant PII, payments, screening"]
+  R_LIMIT["Actions: job flows, logs, media, docs"]
+  R_SCOPE --- R_HIDE --- R_LIMIT
+end
+
+%% ---------- ERROR AND OFFLINE RULES ----------
+subgraph ERR["Error/offline rules"]
+  direction TB
+  E_NET["Weak net: queue locally, show pending"]
+  E_UP["Upload retry w/backoff, allow manual retry"]
+  E_APPR["Approval API fail: stay Awaiting approval, show banner"]
+  E_NET --- E_UP --- E_APPR
+end
+
+%% ---------- MOBILE ADAPTATIONS ----------
+subgraph MOB["Mobile adaptations"]
+  direction TB
+  M_CARD["One-col job cards, sticky bar (Accept, En-route, Start, Complete)"]
+  M_CAM["Camera: capture > compress > upload"]
+  M_TOUCH["Large tap targets, offline-first"]
+  M_CARD --- M_CAM --- M_TOUCH
+end
+
+%% ---------- PAGE-BY-PAGE API WIRING ----------
+subgraph API["API wiring"]
+  direction TB
+  API_J["Jobs:<br>GET/PUT assigned work orders<br>Image upload<br>Mutate: accept, start, complete"]
+  API_S["Schedule:<br>GET assigned jobs<br>PUT ETA/slot"]
+  API_D["Documents:<br>Upload > OCR > save fields<br>Confidence, expiry"]
+  API_I["Invoices:<br>POST from job items (if enabled)<br>Read-only otherwise"]
+  API_M["Messages:<br>Per-job thread w/ Owner/Manager"]
+  API_A["Assistant:<br>Send job context, consume suggestions"]
+  API_J --- API_S --- API_D --- API_I --- API_M --- API_A
+end
+
+%% ---------- CROSS-LINKS ----------
+D_QUEUE -.-> J_VIEWS
+D_TODAY -.-> J_VIEWS
+J_ACT -.-> I_LIST
+J_DETAIL -.-> M_THREAD
+J_DETAIL -.-> D_REQ
+S_WEEK -.-> J_VIEWS
+N_LINK -.-> J_DETAIL
+AI_BTN -.-> J_ACT
+A_EXPORT -.-> A_KPI

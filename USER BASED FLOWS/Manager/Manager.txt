@@ -1,0 +1,89 @@
+Manager flows. Same layout. Scope = assigned properties only. No cross‑owner access. RBAC per role rendering.
+
+Dashboard
+
+KPIs: Occupancy% (assigned), MTD rent collected (view), Open tickets, Leases expiring 30/60/90.
+
+Intelligence: AI delinquency risk list, maintenance risk 30/90‑day, suggested actions (assign vendor, send reminder, schedule).
+
+Widgets: A/R aging with “Send reminder” and “Record manual payment” (if policy allows), Renewals queue → create DocuSign, Maintenance heatmap by property. Button‑level flows and API patterns as specified.
+
+Properties
+
+List: Name | Units | Occupancy | City | Open tickets. Limited edit allowed.
+
+Detail: Summary KPIs, units table, tenant list, maintenance panel.
+
+Actions: Edit basic details (owner‑defined subset), view analytics, upload images if enabled.
+
+Address edits follow Places flow; fallback to manual with confidence badges when AI/OCR used in docs.
+
+Units
+
+List (scoped): Unit # | Beds/Baths | Rent | Status | Lease | Tenant | Tickets.
+
+Actions: Create unit, adjust rent (show AI suggestion if available), open lease, create maintenance. Mobile rules apply.
+
+Tenants
+
+List: Name | Contact | Current lease | Balance | Risk score.
+
+Actions: Add tenant, screen applicant, approve/reject, open payment history, send reminder, record manual payment; create lease from tenant.
+
+Payment history and reminder/entry buttons per documented flow.
+
+Leases
+
+List: Lease ID | Property/Unit | Term | Rent | Status | Ends in | Balance.
+
+Create: auto‑populate with tenant + unit; digital signature; submit to tenant.
+
+Actions: Renew, terminate, export ledger.
+
+Maintenance
+
+Board + table: Open | In‑Progress | Scheduled | Completed.
+
+Create request: photos + description → AI priority estimation → submit.
+
+Assign vendor: filter by specialty, send work order, track assignment, mark complete with costs and photos; notify tenant. Predictive maintenance via property analytics.
+
+Payments (view scope)
+
+Overview: Volume, fails, payouts for assigned properties only; drill to tenant payments timeline. Reminders and manual recording per flow if permitted.
+
+Documents (limited)
+
+Library filtered to assigned properties/tenants.
+
+Viewer shows OCR‑extracted fields with confidence; manager can review and correct if granted.
+
+Analytics (read)
+
+Financial: rent collected, aging; Operations: occupancy, MTTR; click to filter by property.
+
+AI summaries of period deltas available in‑page.
+
+AI Assistant
+
+Docked. Returns role‑aware buttons: “Assign vendor,” “Create lease,” “Send rent reminder,” “Show expiring leases,” “Open AR aging,” “Create maintenance.”
+
+Invitations & Team
+
+Can invite Vendors if owner policy allows; track pending/expired invites. Role scope defined under Manager in role‑based rendering.
+
+Notifications
+
+Center with filters by type/severity; follow to maintenance item, lease, or payment record.
+
+Settings (profile)
+
+Personal profile, MFA, notification preferences. Org/global settings hidden.
+
+Mobile adaptations
+
+Single‑column lists, 44×44 targets, swipe actions, long‑press menus, voice input for forms.
+
+Shared UX rules
+
+OCR/AI phases show confidence badges and allow manual correction; Places edits support manual mode; all create/edit flows follow the documented API→UI update patterns and toasts.

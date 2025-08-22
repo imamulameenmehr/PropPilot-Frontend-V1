@@ -1,0 +1,97 @@
+Tenant flows. Same layout. Scope = self only.
+
+Dashboard
+
+KPIs: Next rent due date/amount, Outstanding balance, Open tickets, Lease end in days.
+
+Widgets:
+
+Payment timeline with status pills and links to Pay Now. Data: GET /api/payments?tenantId={me}.
+
+Maintenance status board (Open/In‑Progress/Scheduled/Completed). Create button opens request form.
+
+Lease summary card: term, unit, renewal window.
+
+AI panel: “Explain balance,” “What changed vs last month,” “Suggest actions” (open payment plan, file ticket). Buttons render from assistant response.
+
+Lease
+
+View only. Fields: property, unit, term, rent, deposits, addenda, signatures.
+
+Actions: Download PDF, View payment schedule, Start renewal inquiry.
+
+Linked docs use OCR viewer with confidence badges when applicable.
+
+Payments
+
+Timeline list + filters (All | Successful | Failed | Refunds). Source: GET /api/payments?tenantId={me}.
+
+Pay Now flow: open hosted checkout or saved method → success/failed updates in list.
+
+Dunning helpers: “Send confirmation,” “Update method,” “View invoice.”
+
+AI: “Forecast next 90‑day dues” and “Suggest payment plan.”
+
+Maintenance
+
+Board + table: Open | In‑Progress | Scheduled | Completed.
+
+Create request: photo upload + description → AI priority estimate → submit POST /api/maintenance. Urgent notifies vendor.
+
+Ticket detail: messages, ETA, assigned vendor, add photos, mark resolved request.
+
+Status changes notify tenant on completion.
+
+Documents
+
+Library filtered to tenant: IDs, lease, invoices, receipts.
+
+Viewer: left preview, right extracted fields with confidence; user can suggest correction if mismatch. OCR pipeline and enhancement phases apply.
+
+Upload: ID or proof docs follow the documented OCR → AI enhancement → review → save flow.
+
+Messages / Support
+
+Threaded conversations per ticket or payments query.
+
+Quick inserts: “Attach photo,” “Share payment receipt,” “Request extension.”
+
+AI reply assist: propose message drafts and next actions.
+
+Profile
+
+Personal info, contacts, emergency contact.
+
+Identity doc review uses OCR confidence and manual confirm.
+
+Security: MFA, sessions. Notifications: email/SMS toggles.
+
+Notifications
+
+Center with filters: Payments, Maintenance, Lease.
+
+Each item deep‑links to record; unread badge counts in topbar.
+
+AI Assistant (docked on every page)
+
+Context‑aware prompts. Returns suggestedActions that open forms or navigate with prefilled params (e.g., “Create maintenance,” “Open invoices,” “Pay now”).
+
+Mobile adaptations
+
+Single‑column cards and lists, 44×44 targets, swipe to reveal “Pay” or “Add photo,” long‑press menus, voice input for forms.
+
+Permissions guardrails
+
+Read: own lease, payments, maintenance.
+
+Write: create maintenance, submit payments, update profile.
+
+No access to other tenants, properties, or org‑level data. Supported by role matrix and tenant capability list.
+
+Shared patterns reused
+
+API→UI update loop for actions with toasts and inline errors.
+
+OCR/AI phases with confidence indicators and manual override.
+
+Payment history + reminder mechanics are consistent across roles; tenant view is scoped to self.

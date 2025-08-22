@@ -1,0 +1,165 @@
+Dashboard
+
+KPIs: Assigned jobs (open), Today’s schedule, Overdue, Completed MTD.
+
+Widgets:
+
+My Queue: list of open tickets sorted by SLA. Columns: Ticket # | Property | Unit | Category | Priority | ETA | Status.
+
+Today: calendar strip with time blocks; tap to open job.
+
+Actions: Start first job, Upload photos, Mark en‑route, Request parts.
+
+AI panel: “Summarize today,” “Estimate parts & labor,” “Draft completion note,” “Suggest schedule.”
+
+Jobs (Work Orders)
+
+List views:
+
+Board: New | Accepted | En‑route | In‑progress | Awaiting approval | Completed.
+
+Table: Ticket # | Property | Category | Priority | SLA due | Status | Last update.
+
+Filters: property, category, priority, status, date range.
+
+Job detail (Assigned only):
+
+Header: Ticket #, Priority badge, SLA countdown, Status timeline.
+
+Left pane: Problem summary, photos, location map, access notes.
+
+Right pane: Actions and logs.
+
+Visible fields: property address, unit identifier, issue description, photos.
+
+Hidden/Redacted: tenant name, phone, email, SSN, payments, screening.
+
+Actions:
+
+Accept / Decline (requires reason).
+
+Set ETA, Mark En‑route, Start, Pause, Complete.
+
+Add work log entry (timestamped).
+
+Add photos/videos (before/after). Upload → images
+
+Add line items: labor, materials, taxes, notes.
+
+Request approval (Owner/Manager receives approval task).
+
+Reassign request (back to dispatcher) with reason.
+
+Completion flow:
+
+Checklist confirmation → final photos → parts & labor → customer signature (optional) → Submit for approval → status moves to Awaiting approval.
+
+After approval: status = Completed; payout state shown if enabled by owner.
+
+Schedule
+
+Weekly calendar with drag‑to‑reschedule for Accepted/In‑progress jobs.
+
+Availability:
+
+Set working hours, blackout dates, service areas (zip/city).
+
+Toggle “Accept auto‑assign” for categories (plumbing, HVAC, electrical).
+
+AI: “Pack day efficiently” reorders jobs by distance + SLA.
+
+Invoices (optional, if owner enables)
+
+Read‑only list tied to completed jobs:
+
+Job | Submitted amount | Adjustments | Status (Pending | Approved | Paid | Disputed).
+
+Generate invoice from job detail using collected line items.
+
+Export PDF.
+
+Documents
+
+Required compliance:
+
+W‑9, COI (insurance), licenses. Upload → OCR → field extraction with confidence and expiry tracking.
+
+Status badges: Valid | Expiring soon | Missing.
+
+Reminders when nearing expiry.
+
+Messages
+
+Per‑job thread with Owner/Manager only.
+
+Quick actions: “Share photo,” “Request approval,” “Propose new ETA.”
+
+No tenant contact channel.
+
+Profile
+
+Company info, service categories, coverage area, default hourly rate.
+
+Payout method (if platform handles payouts; otherwise hidden).
+
+Notification preferences (email/SMS/push) for new assignment, SLA alerts, approval/decline.
+
+Notifications
+
+Stream and filters: Assignments, SLA warnings, Approvals, Reassignments.
+
+Tap to deep‑link to job detail.
+
+Analytics (vendor‑scoped)
+
+KPIs: First‑time fix rate, Avg response time, Avg completion time, SLA hit rate.
+
+Charts: Jobs by category, Travel time vs on‑site time (if location events enabled).
+
+Export CSV.
+
+AI Assistant (docked)
+
+Context‑aware commands:
+
+“Estimate this job,” “List required parts,” “Draft completion summary,” “Suggest appointment windows,” “Summarize root cause from photos.”
+
+Returns buttons: Add parts list, Insert summary to job log, Propose ETA, Generate invoice.
+
+RBAC and privacy guardrails
+
+Data scope: jobs where vendorId = me.
+
+Hidden: tenant PII, payments, screening, other org data.
+
+Actions limited to job lifecycle, logs, media, and vendor documents.
+
+Error and offline rules
+
+Weak network: queue actions locally, show “Pending sync.”
+
+Upload retries with exponential backoff; allow manual retry.
+
+If approval API fails: keep job in Awaiting approval with banner.
+
+Mobile adaptations
+
+One‑column job cards, sticky action bar (Accept / En‑route / Start / Complete).
+
+Camera capture → compress → upload with progress.
+
+Large tap targets (≥44px), offline first for logs/photos.
+
+Page‑by‑page API wiring (high level)
+
+Jobs list/detail: GET/PUT work orders scoped to assigned vendor; upload images; status mutations for accept/start/complete.
+
+Schedule: GET assigned jobs, PUT ETA/slot.
+
+Documents: Upload compliance docs → OCR extract → save fields; show confidence and expiry.
+
+Invoices: POST from job line items (if enabled) or read‑only from owner’s payment record.
+
+Messages: per‑job message thread (no tenant endpoints).
+
+Assistant: send current job context; consume suggested actions for logs, ETA, parts list.
